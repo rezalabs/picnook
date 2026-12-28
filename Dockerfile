@@ -42,6 +42,14 @@ RUN npm run build
 # and reads static files.
 FROM nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03 AS production
 
+# Apply Alpine security updates that landed after the pinned base image was built.
+# The default nginx modules are not used by this static site, so remove them
+# before upgrading nginx to the patched Alpine package.
+USER root
+RUN apk del nginx-module-geoip nginx-module-image-filter nginx-module-njs nginx-module-xslt \
+    && apk add --no-cache --upgrade nginx \
+    && apk upgrade --no-cache
+
 COPY nginx.conf /etc/nginx/conf.d/default.conf
 
 COPY --from=builder --chown=nginx:nginx /home/node/app/out /usr/share/nginx/html

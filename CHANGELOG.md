@@ -6,6 +6,10 @@ The public surface is the set of tools and their behaviour in the browser. Anyth
 
 ## [Unreleased]
 
+### Security
+
+- Update Alpine packages in the nginx container image to close published advisories.
+
 ## [1.0.0] - 2026-12-28
 
 ### Added
