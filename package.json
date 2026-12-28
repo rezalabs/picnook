@@ -1,7 +1,7 @@
 {
   "name": "picnook",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Compress, convert, resize, and clean images in the browser, without uploading them.",
   "license": "MIT",
   "author": {
