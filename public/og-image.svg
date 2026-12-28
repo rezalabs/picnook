@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630">
+  <rect width="1200" height="630" fill="#14483b"/>
+  <path d="M48 48h150L48 198zM1152 48v150L1002 48zM1152 582h-150l150-150zM48 582V432l150 150z" fill="#f6b2c4"/>
+  <g font-family="'Schibsted Grotesk Variable','Schibsted Grotesk',sans-serif" fill="#e8f3ed">
+    <text x="150" y="330" font-size="150" font-weight="800" letter-spacing="-6">Picnook</text>
+    <text x="156" y="410" font-size="46" font-weight="500" letter-spacing="-0.5">Fix images without uploading them</text>
+  </g>
+</svg>

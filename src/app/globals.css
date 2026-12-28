@@ -1,0 +1,254 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Picnook's look comes from the paper photo album: a bottle-green page, and
+  pictures held by four paper corners. The corners mean "this is where a picture
+  goes" everywhere: in the logo, the drop area, the preview, and the crop frame.
+
+  Colours are sRGB channel triples so Tailwind can apply opacity to them.
+*/
+:root {
+    --field: 236 240 238;
+    --panel: 255 255 255;
+    --well: 226 232 229;
+
+    --ink: 18 32 28;
+    --ink-soft: 66 82 76;
+    --ink-faint: 88 103 97;
+    --rule: 208 217 213;
+    --edge: 118 133 127;
+
+    /* The album page, the same in both themes. */
+    --page: 20 72 59;
+    --page-deep: 13 52 42;
+    --page-ink: 232 243 237;
+    --corner: 246 178 196;
+
+    /* The surround that pictures are judged against: no colour cast. */
+    --stage: 48 50 50;
+    --stage-ink: 236 238 237;
+
+    --action: 20 72 59;
+    --action-hover: 13 52 42;
+    --action-ink: 255 255 255;
+    --accent-ink: 20 88 71;
+    --accent-subtle: 216 233 225;
+
+    --ok: 20 104 66;
+    --warn: 134 78 0;
+    --bad: 178 30 58;
+    --bad-ink: 255 255 255;
+    --focus: 196 44 96;
+
+    --shade: 10 24 20;
+    color-scheme: light;
+}
+
+.dark {
+    --field: 20 28 25;
+    --panel: 30 40 36;
+    --well: 42 54 49;
+
+    --ink: 233 240 236;
+    --ink-soft: 183 197 190;
+    --ink-faint: 156 172 164;
+    --rule: 54 68 62;
+    --edge: 122 140 132;
+
+    --stage: 38 40 40;
+
+    --action: 246 178 196;
+    --action-hover: 250 204 216;
+    --action-ink: 48 14 26;
+    --accent-ink: 146 212 186;
+    --accent-subtle: 38 66 56;
+
+    --ok: 126 212 164;
+    --warn: 240 190 110;
+    --bad: 255 140 152;
+    --bad-ink: 48 8 16;
+    --focus: 250 160 188;
+
+    --shade: 4 10 8;
+    color-scheme: dark;
+}
+
+@layer base {
+    html {
+        scroll-padding-top: 5rem;
+        -webkit-text-size-adjust: 100%;
+        scrollbar-color: rgb(var(--edge)) transparent;
+    }
+    body {
+        background-color: rgb(var(--field));
+        color: rgb(var(--ink));
+    }
+    h1, h2, h3, h4 {
+        text-wrap: balance;
+    }
+    :focus-visible {
+        outline: 3px solid rgb(var(--focus));
+        outline-offset: 2px;
+    }
+    ::selection {
+        background-color: rgb(var(--corner));
+        color: rgb(18 32 28);
+    }
+}
+
+@layer components {
+    .skip-link {
+        @apply fixed left-2 top-2 z-[200] -translate-y-[200%] rounded-control bg-action px-4 py-2.5 text-sm font-semibold text-action-ink focus:translate-y-0;
+    }
+
+    /* ─── Buttons ─── */
+    .btn, .btn-primary, .btn-quiet, .btn-danger {
+        @apply inline-flex min-h-[2.75rem] items-center justify-center gap-2 rounded-control border border-transparent px-4 py-2 text-sm font-semibold leading-tight transition-colors duration-100;
+    }
+    .btn { @apply border-edge bg-panel text-ink; }
+    .btn:hover:not(:disabled) { @apply bg-well; }
+    .btn-primary { @apply bg-action text-action-ink; }
+    .btn-primary:hover:not(:disabled) { @apply bg-action-hover; }
+    .btn-quiet { @apply text-accent-ink; }
+    .btn-quiet:hover:not(:disabled) { @apply bg-well; }
+    .btn-danger { @apply bg-bad text-bad-ink; }
+    .btn:disabled, .btn-primary:disabled, .btn-quiet:disabled { @apply cursor-not-allowed opacity-50; }
+    .btn-sm { @apply min-h-[2rem] px-2.5 py-1 text-xs; }
+    .icon-btn {
+        @apply inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-control text-ink-soft transition-colors duration-100;
+    }
+    .icon-btn:hover:not(:disabled) { @apply bg-well text-ink; }
+    .icon-btn:disabled { @apply cursor-not-allowed opacity-40; }
+
+    /* ─── Surfaces ─── */
+    .panel { @apply rounded-panel border border-rule bg-panel; }
+    .panel-head { @apply flex min-h-[2.75rem] items-center justify-between gap-3 border-b border-rule px-4 py-2; }
+    .panel-title { @apply text-sm font-bold text-ink; }
+    .field-label { @apply text-sm font-semibold text-ink; }
+    .hint { @apply text-sm text-ink-soft; }
+    .chip { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-[4px] bg-well px-1.5 py-0.5 text-xs font-semibold text-ink-soft; }
+    .text-link { @apply font-semibold text-accent-ink underline decoration-1 underline-offset-4 hover:decoration-2; }
+
+    /* ─── Fields ─── */
+    input[type="text"], input[type="number"], select {
+        @apply min-h-[2.75rem] w-full rounded-control border border-edge bg-panel px-3 py-2 text-base text-ink sm:text-sm;
+        font-variant-numeric: tabular-nums;
+    }
+    input[aria-invalid="true"] { @apply border-bad; }
+    input::placeholder { @apply text-ink-faint; }
+    input[type="color"] { @apply h-11 w-14 cursor-pointer rounded-control border border-edge bg-panel p-1; }
+    input[type="checkbox"] { @apply h-5 w-5 shrink-0; accent-color: rgb(var(--action)); }
+
+    /* ─── Choices: a row of options, exactly one of which is on ─── */
+    .choices { @apply flex flex-wrap gap-1.5; }
+    .choices > button {
+        @apply min-h-[2.5rem] flex-auto rounded-control border border-edge bg-panel px-3 py-1.5 text-sm font-medium text-ink transition-colors duration-100;
+    }
+    .choices > button:hover:not(:disabled):not([aria-pressed="true"]) { @apply bg-well; }
+    .choices > button[aria-pressed="true"] { @apply border-action bg-action font-semibold text-action-ink; }
+    .choices > button:disabled { @apply cursor-not-allowed border-dashed text-ink-faint; }
+
+    /* ─── Slider ─── */
+    input[type="range"].slider {
+        @apply h-8 w-full cursor-pointer appearance-none bg-transparent;
+    }
+    .slider::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: rgb(var(--edge)); }
+    .slider::-moz-range-track { height: 6px; border-radius: 3px; background: rgb(var(--edge)); }
+    .slider::-webkit-slider-thumb {
+        appearance: none; width: 22px; height: 22px; margin-top: -8px; border-radius: 6px;
+        background: rgb(var(--action)); border: 2px solid rgb(var(--panel));
+    }
+    .slider::-moz-range-thumb {
+        width: 20px; height: 20px; border-radius: 6px;
+        background: rgb(var(--action)); border: 2px solid rgb(var(--panel));
+    }
+
+    /* ─── The four paper corners ───
+       Each is a folded triangle. The edge along the fold is slightly darker,
+       which is what makes it read as paper tucked over the picture. */
+    .corners > i {
+        --size: var(--corner-size, 26px);
+        position: absolute;
+        width: var(--size);
+        height: var(--size);
+        pointer-events: none;
+        background: linear-gradient(135deg, rgb(var(--corner)) 44%, rgb(214 138 158) 44% 50%, transparent 50%);
+    }
+    .corners > i:nth-of-type(1) { left: calc(var(--size) * -0.22); top: calc(var(--size) * -0.22); }
+    .corners > i:nth-of-type(2) { right: calc(var(--size) * -0.22); top: calc(var(--size) * -0.22); transform: rotate(90deg); }
+    .corners > i:nth-of-type(3) { right: calc(var(--size) * -0.22); bottom: calc(var(--size) * -0.22); transform: rotate(180deg); }
+    .corners > i:nth-of-type(4) { left: calc(var(--size) * -0.22); bottom: calc(var(--size) * -0.22); transform: rotate(270deg); }
+
+    /* ─── Album page: where pictures are dropped ─── */
+    .album {
+        @apply relative cursor-pointer rounded-[4px] bg-page text-page-ink transition-colors duration-100;
+    }
+    .album:hover { background: rgb(17 64 52); }
+    .album:focus-within { outline: 3px solid rgb(var(--focus)); outline-offset: 3px; }
+
+    /* ─── Stage: where a picture is looked at ─── */
+    .stage {
+        --stage-h: clamp(15rem, 54vh, 38rem);
+        @apply relative grid place-items-center overflow-hidden rounded-[4px] bg-stage text-stage-ink;
+        padding: 1.75rem;
+        min-height: calc(var(--stage-h) + 3.5rem);
+    }
+    @media (max-width: 640px) {
+        .stage { --stage-h: clamp(12rem, 40vh, 24rem); padding: 1.25rem; min-height: calc(var(--stage-h) + 2.5rem); }
+    }
+    .stage[data-tools="true"] { padding-top: 3.5rem; min-height: calc(var(--stage-h) + 5.25rem); }
+    .stage[data-actual="true"] { display: block; overflow: auto; max-height: calc(var(--stage-h) + 5.25rem); }
+    .frame { position: relative; }
+    .frame img { display: block; width: 100%; height: 100%; user-select: none; -webkit-user-drag: none; }
+    .checker {
+        background: repeating-conic-gradient(rgb(200 202 202) 0% 25%, rgb(232 233 233) 0% 50%) 0 0 / 16px 16px;
+    }
+
+    .busy-bar { @apply absolute inset-x-0 top-0 h-1 overflow-hidden; }
+    .busy-bar::before {
+        content: ""; position: absolute; inset-block: 0; width: 35%;
+        background: rgb(var(--corner)); animation: sweep 1.1s ease-in-out infinite;
+    }
+    @keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(290%); } }
+}
+
+/* ─── Prose: the guide ─── */
+.prose {
+    --tw-prose-body: rgb(var(--ink-soft));
+    --tw-prose-headings: rgb(var(--ink));
+    --tw-prose-links: rgb(var(--accent-ink));
+    --tw-prose-bold: rgb(var(--ink));
+    --tw-prose-counters: rgb(var(--ink-soft));
+    --tw-prose-bullets: rgb(var(--edge));
+    --tw-prose-code: rgb(var(--ink));
+    --tw-prose-pre-code: rgb(var(--ink));
+    --tw-prose-pre-bg: rgb(var(--well));
+}
+.prose a { font-weight: 600; text-underline-offset: 3px; text-decoration-thickness: 1px; }
+.prose code { font-weight: 400; border-radius: 4px; background: rgb(var(--well)); padding: 0.0625rem 0.3125rem; }
+.prose code::before, .prose code::after { content: none; }
+.prose :where(pre) { border-radius: 6px; font-size: 0.8125rem; }
+.prose :where(pre) code { background: transparent; padding: 0; }
+.prose :where(h2) { font-size: 1.75rem; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15; margin-top: 2.5em; }
+.prose > :first-child { margin-top: 0; }
+.prose :where(h3) { font-size: 1.125rem; font-weight: 700; margin-top: 1.9em; }
+
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
+    .busy-bar::before { animation: none !important; width: 100%; }
+}
+
+@media (forced-colors: active) {
+    .choices > button[aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .corners > i { forced-color-adjust: none; }
+    .album, .stage { border: 1px solid CanvasText; }
+    .slider::-webkit-slider-thumb { forced-color-adjust: none; background: ButtonText; }
+}
+
+@media print {
+    .site-header, .site-footer, .no-print { display: none !important; }
+    .prose :where(h2), .prose :where(h3) { break-after: avoid; }
+    .prose :where(pre), .prose :where(table), .panel { break-inside: avoid; }
+}

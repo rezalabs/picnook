@@ -1,0 +1,15 @@
+.git
+.github
+.pi
+.vscode
+.idea
+AGENTS.md
+node_modules
+.next
+out
+coverage
+docs
+.env
+.env.*
+*.log
+*.tsbuildinfo

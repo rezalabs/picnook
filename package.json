@@ -1,0 +1,78 @@
+{
+  "name": "picnook",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Compress, convert, resize, and clean images in the browser, without uploading them.",
+  "license": "MIT",
+  "author": {
+    "name": "RezaLabs",
+    "url": "https://rezalabs.com"
+  },
+  "homepage": "https://rezalabs.github.io/picnook/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/rezalabs/picnook.git"
+  },
+  "keywords": [
+    "image-compression",
+    "image-converter",
+    "image-resizer",
+    "exif",
+    "favicon",
+    "privacy",
+    "client-side",
+    "nextjs",
+    "browser",
+    "static-site"
+  ],
+  "engines": {
+    "node": ">=24"
+  },
+  "type": "module",
+  "scripts": {
+    "dev": "next dev --turbopack -p 19317",
+    "build": "next build && node scripts/build-sw.mjs",
+    "start": "serve out -l tcp://127.0.0.1:15485 --no-port-switching",
+    "type-check": "tsc --noEmit",
+    "test": "vitest",
+    "test:ui": "vitest --ui --api 15839",
+    "test:run": "vitest run",
+    "lint": "eslint .",
+    "knip": "knip"
+  },
+  "dependencies": {
+    "@fontsource-variable/schibsted-grotesk": "^5.3.1",
+    "lucide-react": "^0.540.0",
+    "next": "^15.5.29",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "@eslint/eslintrc": "^3.3.4",
+    "@tailwindcss/typography": "^0.5.16",
+    "@testing-library/dom": "^10.4.1",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.1",
+    "@types/node": "^22.5.4",
+    "@types/react": "^19.1.10",
+    "@types/react-dom": "^19.1.7",
+    "@vitejs/plugin-react": "^4.3.1",
+    "@vitest/ui": "^4.1.12",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.39.3",
+    "eslint-config-next": "^15.5.29",
+    "jsdom": "^27.4.0",
+    "knip": "^6.14.2",
+    "postcss": "^8.5.34",
+    "serve": "^14.2.8",
+    "tailwindcss": "^3.4.10",
+    "typescript": "^5.5.4",
+    "typescript-eslint": "^8.56.1",
+    "vite": "^7.3.0",
+    "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "postcss": "^8.5.34",
+    "postcss-selector-parser": "^6.1.6"
+  }
+}
