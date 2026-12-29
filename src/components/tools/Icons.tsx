@@ -165,7 +165,7 @@ export default function Icons() {
                     {state?.status === 'failed' && <p className="mb-3 text-sm font-semibold text-bad" role="alert">{state.error}</p>}
                     <button ref={button} type="button" className="btn-primary w-full text-base" disabled={!icons} onClick={saveAll}><Download size={18} aria-hidden="true" /> Save the set as ZIP</button>
                     <p className="hint mt-2">Six icons, the web manifest, and the code.</p>
-                    {selected && <SaveBar anchor={button} summary={icons ? 'Six icons ready' : 'Working…'} disabled={!icons} onSave={saveAll} />}
+                    {selected && <SaveBar anchor={button} summary={icons ? 'Six icons ready' : 'Working…'} label="Save the set as ZIP" disabled={!icons} onSave={saveAll} />}
                 </div>
             )}
             facts={[

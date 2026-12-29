@@ -4,9 +4,11 @@ import { useEffect, useState, type RefObject } from 'react';
 import { Download } from 'lucide-react';
 
 /** On narrow screens, keeps saving within reach until the real button scrolls into view. */
-export default function SaveBar({ anchor, summary, disabled, onSave }: {
+export default function SaveBar({ anchor, summary, label = 'Save', secondary, disabled, onSave }: {
     anchor: RefObject<HTMLButtonElement | null>;
     summary: string;
+    label?: string;
+    secondary?: { label: string; disabled: boolean; onSave: () => void };
     disabled: boolean;
     onSave: () => void;
 }) {
@@ -21,11 +23,27 @@ export default function SaveBar({ anchor, summary, disabled, onSave }: {
 
     if (!below) return null;
     return (
-        <div data-savebar className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-3 border-t border-rule bg-field px-4 py-3 lg:hidden">
-            <p className="min-w-0 flex-1 text-sm font-semibold">{summary}</p>
-            <button type="button" className="btn-primary shrink-0" disabled={disabled} onClick={onSave}>
-                <Download size={18} aria-hidden="true" /> Save
+        <div data-savebar className="fixed inset-x-0 bottom-0 z-40 flex items-center gap-2 border-t border-rule bg-field px-4 py-3 lg:hidden">
+            <p className={secondary ? 'hidden min-w-0 flex-1 text-sm font-semibold sm:block' : 'min-w-0 flex-1 text-sm font-semibold'}>{summary}</p>
+            <button
+                type="button"
+                className={`btn-primary min-w-0 ${secondary ? 'flex-1 px-2 sm:flex-none sm:px-3' : 'shrink-0'}`}
+                disabled={disabled}
+                onClick={onSave}
+            >
+                {!secondary && <Download size={18} aria-hidden="true" />}
+                {label}
             </button>
+            {secondary && (
+                <button
+                    type="button"
+                    className="btn min-w-0 flex-1 px-2 sm:flex-none sm:px-3"
+                    disabled={secondary.disabled}
+                    onClick={secondary.onSave}
+                >
+                    {secondary.label}
+                </button>
+            )}
         </div>
     );
 }

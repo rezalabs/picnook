@@ -48,6 +48,7 @@ export default function SavePanel({ stateOf, idle, zipName, showSize = true }: {
     const after = done.reduce((sum, { output: result }) => sum + result.blob.size, 0);
     const change = formatChange(before, after);
     const many = items.length > 1;
+    const selectedDone = done.find(({ item }) => item.id === selected.id);
 
     const save = async () => {
         if (done.length === 0 || pending > 0 || zipping) return;
@@ -66,6 +67,9 @@ export default function SavePanel({ stateOf, idle, zipName, showSize = true }: {
         }
     };
     saveRef.current = save;
+    const saveSelected = () => {
+        if (selectedDone) downloadBlob(selectedDone.output.blob, selectedDone.output.name);
+    };
     const files = done.length > 0 && pending === 0
         ? done.map(({ output: result }) => new File([result.blob], result.name, { type: result.blob.type })) : [];
     const share = async () => {
@@ -117,10 +121,17 @@ export default function SavePanel({ stateOf, idle, zipName, showSize = true }: {
                     </ul>
                 )}
             </div>
-            <button ref={button} type="button" className="btn-primary mt-4 w-full text-base" disabled={done.length === 0 || pending > 0 || zipping} onClick={save}>
-                <Download size={18} aria-hidden="true" />
-                {zipping ? 'Packing the ZIP…' : many ? `Save ${done.length || items.length} images as ZIP` : 'Save image'}
-            </button>
+            <div className="mt-4 flex flex-wrap gap-2">
+                <button ref={button} type="button" className={`btn-primary min-w-0 ${many ? 'flex-auto px-3 text-sm' : 'w-full text-base'}`} disabled={done.length === 0 || pending > 0 || zipping} onClick={save}>
+                    <Download size={18} aria-hidden="true" />
+                    {zipping ? 'Packing the ZIP…' : many ? `Save all ${done.length || items.length} as ZIP` : 'Save image'}
+                </button>
+                {many && (
+                    <button type="button" className="btn min-w-0 flex-auto px-3 text-sm" disabled={!selectedDone || zipping} onClick={saveSelected}>
+                        Save selected
+                    </button>
+                )}
+            </div>
             {canShare(files) && (
                 <button type="button" className="btn mt-2 w-full" onClick={share}><Share2 size={16} aria-hidden="true" /> Share or send</button>
             )}
@@ -139,6 +150,8 @@ export default function SavePanel({ stateOf, idle, zipName, showSize = true }: {
             )}
             <SaveBar
                 anchor={button}
+                label={zipping ? 'Packing the ZIP…' : many ? `Save all ${done.length || items.length} as ZIP` : 'Save image'}
+                secondary={many ? { label: 'Save selected', disabled: !selectedDone || zipping, onSave: saveSelected } : undefined}
                 summary={pending > 0 ? (many ? `${done.length} of ${items.length} ready` : 'Working…') : done.length === 0 ? 'Nothing to save' : showSize ? `${formatBytes(after)}, was ${formatBytes(before)}` : many ? `${done.length} images ready` : 'Ready'}
                 disabled={done.length === 0 || pending > 0 || zipping}
                 onSave={save}
