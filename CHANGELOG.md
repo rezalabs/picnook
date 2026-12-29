@@ -10,6 +10,7 @@ The public surface is the set of tools and their behaviour in the browser. Anyth
 
 - Stop Clean from claiming hidden data is absent and warn that invisible SVG text stays readable in the source.
 - Show how many images the batch save writes, such as Save all 5 as ZIP, and add Save selected beside it on desktop and mobile.
+- Label the two ways to switch tools Use original and Use edited image, and keep the edited path beside Save on mobile.
 
 ## [1.0.1] - 2026-12-28
 

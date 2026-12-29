@@ -48,7 +48,9 @@ export default function SavePanel({ stateOf, idle, zipName, showSize = true }: {
     const after = done.reduce((sum, { output: result }) => sum + result.blob.size, 0);
     const change = formatChange(before, after);
     const many = items.length > 1;
+    const ready = done.length > 0 && pending === 0;
     const selectedDone = done.find(({ item }) => item.id === selected.id);
+    const nextTools = tools.filter(({ to }) => to !== '/compare' && to !== pathname.replace(/\/$/, ''));
 
     const save = async () => {
         if (done.length === 0 || pending > 0 || zipping) return;
@@ -138,13 +140,23 @@ export default function SavePanel({ stateOf, idle, zipName, showSize = true }: {
             {!many && output && (
                 <button type="button" className="btn mt-2 w-full" onClick={copy}><Copy size={16} aria-hidden="true" /> Copy image</button>
             )}
-            {done.length > 0 && pending === 0 && (
-                <div className="mt-4">
-                    <p className="text-sm font-semibold">Keep going with {many ? 'these results' : 'this result'}</p>
-                    <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5">
-                        {tools.filter(({ to }) => to !== '/compare' && to !== pathname.replace(/\/$/, '')).map(({ to, label }) => (
-                            <button key={to} type="button" onClick={() => carryOn(to)} className="text-link min-h-[2rem] text-sm">{label}</button>
-                        ))}
+            {ready && (
+                <div className="mt-4 space-y-3">
+                    <div role="group" aria-label="Use edited image">
+                        <p className="text-sm font-semibold">Use edited image</p>
+                        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5">
+                            {nextTools.map(({ to, label }) => (
+                                <button key={to} type="button" onClick={() => carryOn(to)} className="text-link min-h-[2rem] text-sm">{label}</button>
+                            ))}
+                        </div>
+                    </div>
+                    <div role="group" aria-label="Use original">
+                        <p className="text-sm font-semibold">Use original</p>
+                        <div className="mt-1 flex flex-wrap gap-x-4 gap-y-0.5">
+                            {nextTools.map(({ to, label }) => (
+                                <button key={to} type="button" onClick={() => router.push(to)} className="text-link min-h-[2rem] text-sm">{label}</button>
+                            ))}
+                        </div>
                     </div>
                 </div>
             )}
@@ -155,7 +167,16 @@ export default function SavePanel({ stateOf, idle, zipName, showSize = true }: {
                 summary={pending > 0 ? (many ? `${done.length} of ${items.length} ready` : 'Working…') : done.length === 0 ? 'Nothing to save' : showSize ? `${formatBytes(after)}, was ${formatBytes(before)}` : many ? `${done.length} images ready` : 'Ready'}
                 disabled={done.length === 0 || pending > 0 || zipping}
                 onSave={save}
-            />
+            >
+                {ready && (
+                    <div role="group" aria-label="Use edited image" className="flex flex-wrap items-baseline gap-x-3 gap-y-0">
+                        <p className="text-xs font-semibold">Use edited image</p>
+                        {nextTools.map(({ to, label }) => (
+                            <button key={to} type="button" onClick={() => carryOn(to)} className="text-link min-h-[1.75rem] text-xs">{label}</button>
+                        ))}
+                    </div>
+                )}
+            </SaveBar>
         </div>
     );
 }

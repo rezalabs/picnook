@@ -1,6 +1,6 @@
 import { useRef, type ReactNode, type RefObject } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import type { WorkItem } from '../../types/image'
 import type { Output } from '../../utils/operations'
 import { ToastProvider } from '../UI/Toast'
@@ -104,6 +104,24 @@ describe('SavePanel multi-image actions', () => {
         expect(downloads.downloadBlob).toHaveBeenCalledWith(outputs['item-2'].blob, 'photo-2-small.png')
     })
 
+    it('separates the original and edited paths to the next tool', async () => {
+        render(<ToastProvider><SavePanel stateOf={stateOf} zipName="picnook-resized.zip" /></ToastProvider>)
+        const edited = screen.getByRole('group', { name: 'Use edited image' })
+        const original = screen.getByRole('group', { name: 'Use original' })
+
+        within(original).getByRole('button', { name: 'Compress' }).click()
+        expect(nav.push).toHaveBeenCalledWith('/compress')
+        expect(ws.replaceAll).not.toHaveBeenCalled()
+
+        nav.push.mockClear()
+        within(edited).getByRole('button', { name: 'Compress' }).click()
+        await waitFor(() => expect(nav.push).toHaveBeenCalledWith('/compress'))
+        expect(ws.replaceAll).toHaveBeenCalledTimes(1)
+        const carried = ws.replaceAll.mock.calls[0][0] as Map<string, File>
+        expect([...carried.keys()]).toEqual(manyItems.map((entry) => entry.id))
+        expect(carried.get('item-2')?.name).toBe('photo-2-small.png')
+    })
+
     it('shows the single-image action without a selected-only copy', () => {
         ws.items = [manyItems[0]]
         ws.selected = manyItems[0]
@@ -122,7 +140,7 @@ describe('SaveBar mobile actions', () => {
         observeBelow(true)
     })
 
-    it('shows Save all and Save selected side by side', async () => {
+    it('keeps Save all, Save selected, and the edited-image path together', async () => {
         const onSave = vi.fn()
         const onSaveSelected = vi.fn()
         function Harness() {
@@ -136,12 +154,18 @@ describe('SaveBar mobile actions', () => {
                         secondary={{ label: 'Save selected', disabled: false, onSave: onSaveSelected }}
                         disabled={false}
                         onSave={onSave}
-                    />
+                    >
+                        <div role="group" aria-label="Use edited image">
+                            <p>Use edited image</p>
+                            <button type="button">Compress</button>
+                        </div>
+                    </SaveBar>
                 </BarHarness>
             )
         }
         render(<Harness />)
         expect(await screen.findByRole('button', { name: 'Save all 5 as ZIP' })).toBeInTheDocument()
+        expect(screen.getByRole('group', { name: 'Use edited image' })).toBeInTheDocument()
         screen.getByRole('button', { name: 'Save selected' }).click()
         expect(onSaveSelected).toHaveBeenCalledTimes(1)
         screen.getByRole('button', { name: 'Save all 5 as ZIP' }).click()
