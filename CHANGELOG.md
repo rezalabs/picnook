@@ -6,6 +6,10 @@ The public surface is the set of tools and their behaviour in the browser. Anyth
 
 ## [Unreleased]
 
+### Fixed
+
+- Stop Clean from claiming hidden data is absent and warn that invisible SVG text stays readable in the source.
+
 ## [1.0.1] - 2026-12-28
 
 ### Security

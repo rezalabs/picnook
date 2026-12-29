@@ -75,7 +75,7 @@ export default function Clean() {
                         const { findings, checked } = output as Report;
                         if (!checked) return 'Saved again';
                         if (findings.some((finding) => finding.kind === 'location')) return 'Has location';
-                        return findings.length === 0 ? 'Nothing found' : findings.length === 1 ? '1 item' : `${findings.length} items`;
+                        return findings.length === 0 ? 'No known metadata' : findings.length === 1 ? '1 item' : `${findings.length} items`;
                     }}
                 />
             )}
@@ -87,13 +87,19 @@ export default function Clean() {
                             <h2 className={`text-lg font-bold ${location ? 'text-bad' : ''}`}>
                                 {!report.checked ? `${labelFor(selected!.type)} files are saved again`
                                     : location ? 'This shows where it was taken'
-                                        : report.findings.length > 0 ? 'This file holds hidden data' : 'No hidden data found'}
+                                        : report.findings.length > 0 ? 'This file holds hidden data' : 'No known metadata or comments found'}
                             </h2>
                             <p className="hint mt-1">
                                 {!report.checked ? 'Picnook cannot list what this format holds, but saving the picture again leaves all of it behind.'
                                     : report.findings.length > 0 ? 'Anyone who gets the file can read this. The saved copy leaves it out.'
-                                        : 'The whole file was read. You can share it as it is.'}
+                                        : selected!.type === 'image/svg+xml' ? 'The file was read for metadata, comments, scripts, and links.'
+                                            : 'The whole file was read for metadata and comments.'}
                             </p>
+                            {selected!.type === 'image/svg+xml' && report.checked && (
+                                <p className="mt-3 rounded-control bg-accent-subtle p-3 text-sm">
+                                    Invisible SVG text, such as text with opacity 0, stays in the source and can still be read.
+                                </p>
+                            )}
                             {report.findings.length > 0 && (
                                 <dl className="mt-4 divide-y divide-rule border-y border-rule">
                                     {shown.map((finding, i) => (
@@ -120,7 +126,7 @@ export default function Clean() {
             facts={[
                 { term: 'No loss of quality', detail: 'For JPEG, PNG, and WebP the hidden parts are cut out of the file and the picture itself is copied unchanged.' },
                 { term: 'What stays', detail: 'The colour profile, and the tag that says which way up a photo goes. Neither says anything about you.' },
-                { term: 'What it cannot see', detail: 'Faces, street signs, and reflections are part of the picture. So are watermarks hidden in the pixels.' },
+                { term: 'What it cannot see', detail: 'Faces, street signs, and reflections are part of the picture. So are watermarks hidden in the pixels and invisible text in an SVG.' },
             ]}
         />
     );
